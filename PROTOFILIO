@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>جمعه رجب البابلي — GIS Portfolio</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Font Awesome (icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-yH6b6kq5Kp2+3f0k9QYb1D0gW6o8fJq0lB1Cqjz/8B1b5+6x2Y9F2eKj5Qn6rjzO6VbMx6Zd6z7uY5x3gB9Z9w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    :root{
+      --accent:#0b6b4f; /* green */
+      --accent-2:#165a9e; /* blue */
+      --muted:#475557;
+      --bg1: linear-gradient(180deg,#f7fbfa 0%,#eef6f2 100%);
+      --card:#ffffff;
+      --glass: rgba(255,255,255,0.7);
+      --radius:14px;
+      --shadow: 0 14px 40px rgba(10,10,10,.06);
+      --success:#0b6b4f;
+      --danger:#df4c4c;
+      --font: 'Tajawal', system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box; font-family:var(--font); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale}
+    html,body{height:100%;margin:0;background:var(--bg1);color:var(--muted); -webkit-text-size-adjust:100%}
+    a{color:var(--accent);text-decoration:none}
+    .wrap{max-width:1200px;margin:26px auto;padding:16px}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    header{
+      display:flex;gap:18px;align-items:center;padding:28px;flex-wrap:wrap;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:var(--radius);
+    }
+    .avatar{
+      width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.08);
+      display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;border:3px solid rgba(255,255,255,0.18);
+    }
+    .meta h1{margin:0;font-size:22px}
+    .meta p{margin:6px 0 0 0;font-size:14px;opacity:.95}
+    .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .badge{background:rgba(255,255,255,0.12);color:#fff;padding:6px 10px;border-radius:10px;font-size:13px}
+    .controls{margin-left:auto;display:flex;gap:10px;align-items:center}
+    .btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;background:rgba(255,255,255,0.9);font-weight:700}
+    .btn.primary{background:rgba(255,255,255,0.12);color:#fff}
+    main{display:grid;grid-template-columns:1fr 380px;gap:20px;padding:18px}
+    h2{margin:0 0 12px 0;font-size:18px;color:var(--accent);position:relative}
+    h2::after{content:"";display:block;width:40px;height:3px;background:var(--accent);margin-top:6px;border-radius:3px}
+    .summary{line-height:1.7;padding:14px 6px}
+    .timeline,.projects,.skills{animation:fadeIn .6s ease}
+    .event,.project{background:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(10,10,10,.04);transition:transform .18s,box-shadow .18s}
+    .event:hover,.project:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(0,0,0,0.08)}
+    .skills .skill{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .skill-bar{height:12px;background:#e8f3ef;border-radius:999px;flex:1;overflow:hidden}
+    .skill-bar > i{display:block;height:100%;background:var(--accent);border-radius:999px;width:50%}
+    #map{height:260px;border-radius:10px;margin-top:10px;border:1px solid rgba(0,0,0,0.06)}
+    .right-col{display:flex;flex-direction:column;gap:16px}
+    .contact-list{display:flex;flex-direction:column;gap:8px;padding:12px}
+    .small{font-size:13px;color:#6b7a78}
+    .project-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .project img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+    .cta-row{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .download{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer}
+    .outline{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:8px 12px;border-radius:10px}
+    /* timeline */
+    .timeline .event{display:flex;gap:12px;align-items:flex-start}
+    .time{min-width:86px;background:#f4fbf9;border-radius:10px;padding:8px 10px;font-weight:700;color:var(--accent);text-align:center}
+    /* responsive */
+    @media (max-width:980px){main{grid-template-columns:1fr;padding:12px}.right-col{order:2}}
+    /* animations */
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    /* language toggle small-screen */
+    .lang-toggle{display:flex;gap:6px;align-items:center}
+    /* print */
+    @media print{.controls,.badge,.cta-row{display:none};body{background:#fff} .card{box-shadow:none}}
+    /* small helpers */
+    .muted{color:#6b7a78;font-size:13px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef8f3;color:var(--accent);font-weight:700}
+    footer{margin-top:18px;padding:10px;color:#7a8a88;text-align:center;font-size:13px}
+    /* LTR support for English toggle */
+    [dir='ltr'] body{direction:ltr}
+    .flag{display:inline-block;width:20px;height:14px;background-size:cover;border-radius:2px}
+    /* chip for editable placeholders */
+    .placeholder{color:var(--danger);font-weight:700}
+  </style>
+</head>
+<body dir="rtl">
+  <div class="wrap">
+    <header class="card" role="banner">
+      <div class="avatar" aria-hidden="true">ج ر</div>
+      <div class="meta" style="min-width:260px">
+        <h1 data-i18n="name">جمعه رجب البابلي</h1>
+        <p data-i18n="title">أخصائي نظم المعلومات الجغرافية ومساح (GIS Specialist & Surveyor)</p>
+        <div class="badges" aria-hidden="true">
+          <span class="badge" data-i18n="badge1">عضو الهيئة السعودية للمهندسين</span>
+          <span class="badge" data-i18n="badge2">خبرة 5+ سنوات</span>
+          <span class="badge" data-i18n="badge3">متواجد في الرياض</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="lang-toggle" aria-hidden="false">
+          <button id="btnLang" class="btn primary" title="Toggle language (العربية / EN)">عربي / EN</button>
+        </div>
+        <a id="downloadCv" class="download" href="Gomaa_AlBably_GIS_Specialist_CV_2025v2.pdf" download>
+          <i class="fa fa-file-pdf"></i>&nbsp;<span data-i18n="download">تحميل السيرة (PDF)</span>
+        </a>
+        <button id="contactBtn" class="btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})" aria-label="Contact">
+          <i class="fa fa-envelope"></i>&nbsp;<span data-i18n="contact">تواصل</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT — main content -->
+      <section>
+        <div class="card summary" aria-labelledby="aboutTitle">
+          <h2 id="aboutTitle" data-i18n="about_title">نبذة عني</h2>
+          <p id="summaryText" data-i18n="summary">
+            أخصائي نظم معلومات جغرافية ومساح متمرس مع أكثر من 5 سنوات من العمل في تطبيق تقنيات GIS والمساحة لقطاع العقار والبنية التحتية. مهتم بتقديم حلول مكانية دقيقة تدعم صنع القرار ورفع كفاءة التشغيل وفق معايير السوق السعودي.
+          </p>
+
+          <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+            <div style="flex:1;min-width:220px" class="card" aria-labelledby="skillsTitle">
+              <h2 id="skillsTitle" data-i18n="skills_title">المهارات التقنية</h2>
+              <div class="skills" style="padding:12px">
+                <div class="skill">
+                  <strong>ArcGIS Pro · QGIS</strong>
+                  <div class="skill-bar" aria-hidden="true"><i style="width:78%"></i></div>
+                </div>
+                <div class="skill">
+                  <strong>AutoCAD · Civil 3D</strong>
+                  <div class="skill-bar" aria-hidden="true"><i style="width:72%"></i></div>
+                </div>
+                <div class="skill">
+                  <strong>Remote Sensing · ERDAS</strong>
+                  <div class="skill-bar" aria-hidden="true"><i style="width:60%"></i></div>
+                </div>
+                <div class="skill">
+                  <strong>Python · SQL</strong>
+                  <div class="skill-bar" aria-hidden="true"><i style="width:55%"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:220px" class="card" aria-labelledby="toolsTitle">
+              <h2 id="toolsTitle" data-i18n="tools_title">أدوات وممارسات</h2>
+              <div style="padding:12px">
+                <p class="small" data-i18n="tools_text">
+                  خبرة عملية في Baladi platform، إدارة قواعد بيانات مكانية، إعداد مخططات التصنيف العقاري، وخدمات الاستشعار عن بعد.
+                </p>
+                <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="pill">ArcGIS</span>
+                  <span class="pill">QGIS</span>
+                  <span class="pill">Global Mapper</span>
+                  <span class="pill">AutoCAD</span>
+                  <span class="pill">Baladi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline / Experience -->
+        <div class="card timeline" style="margin-top:16px;padding:14px">
+          <h2 data-i18n="exp_title">الخبرات العملية</h2>
+
+          <div class="event" style="margin-top:12px">
+            <div class="time">Dec 2023 – Present</div>
+            <div style="flex:1">
+              <strong data-i18n="exp1_title">GIS Specialist & Surveyor — Qimmat Al-Haram (الرياض)</strong>
+              <p class="small" data-i18n="exp1_desc">
+                قيادة فريق المساحة والمكتب الفني، دمج أدوات GIS في عمليات المسح، والإشراف على إعداد خرائط رقمية وتصنيف الوحدات وفق المعايير السعودية.
+              </p>
+              <ul class="small" style="margin:8px 0 0 14px" data-i18n="exp1_bullets">
+                <li>إدارة عمليات ميدانية وتقنية وإنجاز التقارير الفنية.</li>
+                <li>التنسيق مع فرق دعم عن بُعد وضمان جودة التسليمات.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="event" style="margin-top:12px">
+            <div class="time">Jan 2023 – Nov 2023</div>
+            <div style="flex:1">
+              <strong data-i18n="exp2_title">GIS Specialist & Technical Support — Aalam Al-Ibda'a (عن بُعد)</strong>
+              <p class="small" data-i18n="exp2_desc">
+                تنفيذ مشاريع فرز الوحدات العقارية، إعداد مخططات للبلديات، وتسليم ملفات عبر منصة Baladi.
+              </p>
+            </div>
+          </div>
+
+          <div class="event" style="margin-top:12px">
+            <div class="time">Oct 2021 – Dec 2022</div>
+            <div style="flex:1">
+              <strong data-i18n="exp3_title">GIS Specialist — Al-Taqnia Al-Haditha (من مصر)</strong>
+              <p class="small" data-i18n="exp3_desc">
+                عملت على مشاريع تصنيف وحدات عقارية ونزع ملكيات (Ad-Diriyah) والتأكد من تطابق بيانات الملكية مع مخططات الحصر.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="card projects" style="margin-top:16px;padding:14px">
+          <h2 data-i18n="projects_title">نماذج مشاريع — Projects</h2>
+          <p class="small" data-i18n="projects_intro">
+            أمثلة مختارة من الأعمال (يمكنك تعديل الوصف وإضافة روابط ملفات أو صور المشروع الواقعية).
+          </p>
+
+          <div class="project-grid" style="margin-top:12px">
+            <div class="project">
+              <img src="https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=7b9b7b3aa6e2b4a2d6f4d8cdfa2f3a3f" alt="Project 1">
+              <strong data-i18n="proj1_title">تصنيف وحدات سكنية — Riyadh Villas</strong>
+              <p class="small" data-i18n="proj1_desc">مشروع فرز وحدات عقارية، إعداد خرائط تصنيف وتسليم ملفات للبلدية عبر Baladi.</p>
+            </div>
+
+            <div class="project">
+              <img src="https://images.unsplash.com/photo-1505843815395-7f5bc7b456c8?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=ad2e2b7a12c3f35f4efa5db3156d1b63" alt="Project 2">
+              <strong data-i18n="proj2_title">مشروع نزع ملكيات — Ad-Diriyah</strong>
+              <p class="small" data-i18n="proj2_desc">مشاركة في فحص قطع الأراضي والتأكد من طبقات الملكية والتنسيق مع فرق ميدانية.</p>
+            </div>
+
+            <div class="project">
+              <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=7d3e2a8a3b7c3a4b5a5f6b7c8d9e0f1a" alt="Project 3">
+              <strong data-i18n="proj3_title">خرائط رقمية ومخططات»</strong>
+              <p class="small" data-i18n="proj3_desc">إنتاج خرائط دقيقة للدعم التخطيطي والمشروعات العقارية.</p>
+            </div>
+
+            <div class="project">
+              <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=9f8a5d6c5b4a3d2f1c1b0a9e8d7c6b5a" alt="Project 4">
+              <strong data-i18n="proj4_title">تحليل بيانات مكانية</strong>
+              <p class="small" data-i18n="proj4_desc">تحليل طبقات مكانية لدعم قرارات التخطيط العقاري.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="small">
+            <em data-i18n="projects_note">ملاحظة: استبدل الصور والأوصاف بما يتطابق مع ملفاتك الحقيقية — يمكنك تحميل ملفات PDF/صور للمشاريع إلى المستودع وربطها هنا.</em>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="card" style="margin-top:16px;padding:12px">
+          <h2 data-i18n="map_title">خريطة المشروعات</h2>
+          <div id="map" aria-label="Interactive map"></div>
+          <div class="small" style="margin-top:8px" data-i18n="map_note">
+            تم وضع نقاط أمثلة لمواقع مشاريع (قابلة للتعديل). لإخفاء أو إضافة نقاط، افتح السكربت في أسفل الملف وعدّل مصفوفة المشاريع `projectMarkers`.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT — sidebar -->
+      <aside class="right-col">
+        <div class="card contact-list" id="contact" aria-labelledby="contactTitle">
+          <h2 id="contactTitle" data-i18n="contact_title">تواصل</h2>
+          <div>
+            <div class="small"><strong data-i18n="phone_label">الهاتف:</strong> <a href="tel:+966503644693">+966 50 364 4693</a></div>
+            <div class="small"><strong data-i18n="email_label">البريد:</strong> <a href="mailto:gis.gomaa@gmail.com">gis.gomaa@gmail.com</a></div>
+            <div class="small"><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/gomaa.gis" target="_blank" rel="noopener">linkedin.com/in/gomaa.gis</a></div>
+            <div class="small" style="margin-top:8px"><strong data-i18n="location_label">الموقع:</strong> <span data-i18n="location">Dhahrat Laban, Riyadh, Saudi Arabia</span></div>
+          </div>
+
+          <div class="cta-row" style="margin-top:10px">
+            <a class="download" href="Gomaa_AlBably_GIS_Specialist_CV_2025v2.pdf" download><i class="fa fa-download"></i>&nbsp;<span data-i18n="download_short">تحميل السيرة</span></a>
+            <button class="outline" onclick="window.print()"><i class="fa fa-print"></i>&nbsp;<span data-i18n="print">طباعة</span></button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <h2 data-i18n="certs_title">الشهادات</h2>
+          <ul class="small" style="margin:10px 0 0 14px">
+            <li data-i18n="cert1">GIS Principles & Techniques — Minufiya Univ. (Excellent)</li>
+            <li data-i18n="cert2">ArcGIS Desktop Entry — Esri</li>
+            <li data-i18n="cert3">Fundamentals of GIS — UC Davis (Coursera)</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <h2 data-i18n="membership_title">العضويات</h2>
+          <p class="small" data-i18n="membership_text">عضو في الهيئة السعودية للمهندسين (Saudi Council of Engineers). رخصة قيادة سارية.</p>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <h2 data-i18n="lang_title">اللغات</h2>
+          <p class="small">العربية — <strong>لغة الأم</strong><br>الإنجليزية — <strong>مستوى مهني</strong></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="small">
+      <span data-i18n="footer_text">صفحة بورتفوليو معدة بواسطة قالب تفاعلي • عدل المحتوى كما تريد ثم ارفع المجلد إلى GitHub</span>
+    </footer>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    /**************************************************************************
+     * TRANSLATIONS
+     * All user-facing texts live here for Arabic (ar) and English (en).
+     * Modify texts as needed. Avoid inventing facts — where a numeric value
+     * is required, leave a placeholder and add it in the CV or edit below.
+     **************************************************************************/
+    const translations = {
+      ar: {
+        name: "جمعه رجب البابلي",
+        title: "أخصائي نظم المعلومات الجغرافية ومساح (GIS Specialist & Surveyor)",
+        badge1: "عضو الهيئة السعودية للمهندسين",
+        badge2: "خبرة 5+ سنوات",
+        badge3: "متواجد في الرياض",
+        download: "تحميل السيرة (PDF)",
+        contact: "تواصل",
+        about_title: "نبذة عني",
+        summary: "أخصائي نظم معلومات جغرافية ومساح متمرس مع أكثر من 5 سنوات من العمل في تطبيق تقنيات GIS والمجال العقاري. أقدّم حلولاً مكانية دقيقة تدعم اتخاذ القرار ورفع كفاءة التشغيل وفق معايير السوق السعودي.",
+        skills_title: "المهارات التقنية",
+        tools_title: "أدوات وممارسات",
+        tools_text: "خبرة عملية في Baladi platform، إدارة قواعد بيانات مكانية، إعداد مخططات التصنيف العقاري، وخدمات الاستشعار عن بعد.",
+        exp_title: "الخبرات العملية",
+        exp1_title: "GIS Specialist & Surveyor — Qimmat Al-Haram (الرياض)",
+        exp1_desc: "قيادة فريق المساحة والمكتب الفني، دمج أدوات GIS في عمليات المسح، والإشراف على إعداد خرائط رقمية وتصنيف الوحدات وفق المعايير السعودية.",
+        exp1_bullets: "إدارة عمليات ميدانية وتقنية وإنجاز التقارير الفنية.;التنسيق مع فرق دعم عن بُعد وضمان جودة التسليمات.",
+        exp2_title: "GIS Specialist & Technical Support — Aalam Al-Ibda'a (عن بُعد)",
+        exp2_desc: "تنفيذ مشاريع فرز الوحدات العقارية، إعداد مخططات للبلديات، وتسليم ملفات عبر منصة Baladi.",
+        exp3_title: "GIS Specialist — Al-Taqnia Al-Haditha (من مصر)",
+        exp3_desc: "عملت على مشاريع تصنيف وحدات عقارية ونزع ملكيات (Ad-Diriyah) والتأكد من تطابق بيانات الملكية مع مخططات الحصر.",
+        projects_title: "نماذج مشاريع — Projects",
+        projects_intro: "أمثلة مختارة من الأعمال (يمكنك تعديل الوصف وإضافة روابط ملفات أو صور المشروع الواقعية).",
+        proj1_title: "تصنيف وحدات سكنية — Riyadh Villas",
+        proj1_desc: "مشروع فرز وحدات عقارية، إعداد خرائط تصنيف وتسليم ملفات للبلدية عبر Baladi.",
+        proj2_title: "مشروع نزع ملكيات — Ad-Diriyah",
+        proj2_desc: "مشاركة في فحص قطع الأراضي والتأكد من طبقات الملكية والتنسيق مع فرق ميدانية.",
+        proj3_title: "خرائط رقمية ومخططات",
+        proj3_desc: "إنتاج خرائط دقيقة للدعم التخطيطي والمشروعات العقارية.",
+        proj4_title: "تحليل بيانات مكانية",
+        proj4_desc: "تحليل طبقات مكانية لدعم قرارات التخطيط العقاري.",
+        projects_note: "ملاحظة: استبدل الصور والأوصاف بما يتطابق مع ملفاتك الحقيقية — يمكنك تحميل ملفات PDF/صور للمشاريع إلى المستودع وربطها هنا.",
+        map_title: "خريطة المشروعات",
+        map_note: "تم وضع نقاط أمثلة لمواقع مشاريع (قابلة للتعديل). لإخفاء أو إضافة نقاط، افتح السكربت في أسفل الملف وعدّل مصفوفة المشاريع `projectMarkers`.",
+        contact_title: "تواصل",
+        phone_label: "الهاتف:",
+        email_label: "البريد:",
+        location_label: "الموقع:",
+        location: "Dhahrat Laban, Riyadh, Saudi Arabia",
+        download_short: "تحميل السيرة",
+        print: "طباعة",
+        certs_title: "الشهادات",
+        cert1: "GIS Principles & Techniques — Minufiya Univ. (Excellent)",
+        cert2: "ArcGIS Desktop Entry — Esri",
+        cert3: "Fundamentals of GIS — UC Davis (Coursera)",
+        membership_title: "العضويات",
+        membership_text: "عضو في الهيئة السعودية للمهندسين (Saudi Council of Engineers). رخصة قيادة سارية.",
+        lang_title: "اللغات",
+        footer_text: "صفحة بورتفوليو معدة بواسطة قالب تفاعلي • عدل المحتوى كما تريد ثم ارفع المجلد إلى GitHub"
+      },
+
+      en: {
+        name: "Gomaa Ragab Al-Bably",
+        title: "GIS Specialist & Surveyor",
+        badge1: "Saudi Council of Engineers Member",
+        badge2: "5+ years experience",
+        badge3: "Based in Riyadh",
+        download: "Download CV (PDF)",
+        contact: "Contact",
+        about_title: "About Me",
+        summary: "Experienced GIS Specialist & Surveyor with 5+ years applying GIS and surveying technologies for real estate and infrastructure projects. I deliver accurate geospatial solutions that support decision-making and operational efficiency tailored to the Saudi market.",
+        skills_title: "Technical Skills",
+        tools_title: "Tools & Practices",
+        tools_text: "Hands-on with the Baladi platform, spatial DB management, classification maps, and remote sensing workflows.",
+        exp_title: "Professional Experience",
+        exp1_title: "GIS Specialist & Surveyor — Qimmat Al-Haram (Riyadh)",
+        exp1_desc: "Led surveying and technical office teams, integrated GIS tools into surveying workflows, and supervised digital map production and unit classification in line with Saudi standards.",
+        exp1_bullets: "Managed field and technical operations and prepared technical reports.;Coordinated with remote support teams to ensure quality deliverables.",
+        exp2_title: "GIS Specialist & Technical Support — Aalam Al-Ibda'a (Remote)",
+        exp2_desc: "Worked on real estate unit classification projects, prepared municipal-ready CAD/GIS files, and submitted through the Baladi platform.",
+        exp3_title: "GIS Specialist — Al-Taqnia Al-Haditha (Operated from Egypt)",
+        exp3_desc: "Contributed to unit classification and property expropriation projects (Ad-Diriyah) validating ownership layers and coordinating site verification.",
+        projects_title: "Selected Projects",
+        projects_intro: "Selected work samples (replace descriptions and images with your real project files).",
+        proj1_title: "Residential Unit Classification — Riyadh Villas",
+        proj1_desc: "Classification project including map production and Baladi submissions.",
+        proj2_title: "Property Expropriation Support — Ad-Diriyah",
+        proj2_desc: "Field coordination and ownership verification for expropriation planning.",
+        proj3_title: "Digital Mapping & Plans",
+        proj3_desc: "Production of high-accuracy maps to support planning and real estate projects.",
+        proj4_title: "Spatial Data Analysis",
+        proj4_desc: "Layer analysis and QA to support planning decisions.",
+        projects_note: "Note: replace images & descriptions with files from your repository — you can host PDFs/images in the same repo and link them here.",
+        map_title: "Project Map",
+        map_note: "Sample project markers are provided. Edit the `projectMarkers` array in the script below to customize.",
+        contact_title: "Contact",
+        phone_label: "Phone:",
+        email_label: "Email:",
+        location_label: "Location:",
+        location: "Dhahrat Laban, Riyadh, Saudi Arabia",
+        download_short: "Download CV",
+        print: "Print",
+        certs_title: "Certificates",
+        cert1: "GIS Principles & Techniques — Minufiya Univ. (Excellent)",
+        cert2: "ArcGIS Desktop Entry — Esri",
+        cert3: "Fundamentals of GIS — UC Davis (Coursera)",
+        membership_title: "Memberships",
+        membership_text: "Member of the Saudi Council of Engineers. Valid Saudi driving license.",
+        lang_title: "Languages",
+        footer_text: "Portfolio template • edit content and push the folder to GitHub"
+      }
+    };
+
+    /**************************************************************************
+     * Language toggle behaviour
+     **************************************************************************/
+    let currentLang = 'ar'; // default
+    const btnLang = document.getElementById('btnLang');
+
+    function applyTranslations(lang){
+      currentLang = lang;
+      // set direction
+      if(lang === 'ar'){ document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; document.body.dir = 'rtl'; }
+      else { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; document.body.dir = 'ltr'; }
+
+      // loop through elements with data-i18n
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key = el.getAttribute('data-i18n');
+        if(translations[lang] && translations[lang][key]){
+          el.innerHTML = translations[lang][key];
+        }
+      });
+
+      // some special cases: lists or multi-line bullets
+      // Arabic bullets may be in a semicolon-separated string — split and build list if needed
+      const bulletsAr = translations[lang].exp1_bullets || '';
+      if(bulletsAr){
+        const container = document.querySelector('[data-i18n="exp1_bullets"]').parentElement;
+        // remove existing ul if present
+        const existing = container.querySelector('ul');
+        if(existing) existing.remove();
+        const ul = document.createElement('ul');
+        ul.className = 'small';
+        bulletsAr.split(';').forEach(txt=>{
+          const li = document.createElement('li');
+          li.textContent = txt.trim();
+          if(li.textContent) ul.appendChild(li);
+        });
+        container.appendChild(ul);
+      }
+    }
+
+    // initial apply
+    applyTranslations(currentLang);
+
+    // toggle
+    btnLang.addEventListener('click', ()=>{
+      applyTranslations(currentLang === 'ar' ? 'en' : 'ar');
+    });
+
+    /**************************************************************************
+     * Leaflet map + project markers
+     * Edit projectMarkers below to match your real project coords and names.
+     **************************************************************************/
+    const projectMarkers = [
+      {
+        title: "Riyadh Villas — Project",
+        coords: [24.774265, 46.738586], // Riyadh city center (example)
+        desc: "Residential classification & Baladi submission"
+      },
+      {
+        title: "Ad-Diriyah — Expropriation Support",
+        coords: [24.6828, 46.5832],
+        desc: "Property ownership verification & field coordination"
+      }
+    ];
+
+    // init map
+    const map = L.map('map', {zoomControl:true}).setView([24.774265, 46.738586], 11);
+
+    // tile layer (OpenStreetMap)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // add markers
+    projectMarkers.forEach(p=>{
+      const m = L.marker(p.coords).addTo(map);
+      m.bindPopup(`<strong>${p.title}</strong><br/><small>${p.desc}</small>`);
+    });
+
+    /**************************************************************************
+     * Small UX touches: keyboard lang toggle (L), smooth scrolling for in-page links
+     **************************************************************************/
+    document.addEventListener('keydown', (e)=>{
+      if(e.key.toLowerCase() === 'l'){ // press 'L' to toggle language
+        applyTranslations(currentLang === 'ar' ? 'en' : 'ar');
+      }
+    });
+
+    // Smooth anchors (already used for contact scroll)
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (ev)=>{
+        ev.preventDefault();
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if(el) el.scrollIntoView({behavior:'smooth'});
+      });
+    });
+
+    /**************************************************************************
+     * NOTES FOR CUSTOMIZATION (Edit before publishing)
+     * 1. Replace placeholder images in .project-grid with screenshots from your repo.
+     * 2. Update projectMarkers array with exact coordinates and short descriptions.
+     * 3. Edit translations object to fine-tune Arabic/English phrasing.
+     * 4. Replace badges (experience, membership) with accurate values if needed.
+     * 5. Put the PDF CV file (Gomaa_AlBably_GIS_Specialist_CV_2025v2.pdf) next to this index.html.
+     *
+     * For GitHub Pages:
+     * - Create a new repo, push this file + the PDF + any project images.
+     * - Go to repo Settings → Pages → Source: main (or gh-pages) → save.
+     **************************************************************************/
+
+  </script>
+</body>
+</html>
